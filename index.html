@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindScape - Platform Kesehatan Mental Remaja</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            /* --- Skema Warna Pink --- */
+            --primary: #E5739D;
+            --secondary: #D85C8A;
+            --accent: #C23368;
+            --light: #FDECF2; /* Latar belakang pink sangat muda */
+            --dark: #343a40;
+            --success: #78e08f;
+            --warning: #f6b93b;
+            --danger: #e55039;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light); /* Latar belakang body pink muda */
+            color: #333;
+        }
+        
+        .navbar {
+            background-color: var(--primary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            transition: color 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+        }
+        
+        .hero-section {
+            /* Gradient diubah ke pink */
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        .section-title {
+            color: var(--accent);
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--accent);
+        }
+        
+        .feature-card {
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            background-color: white; /* Tetap putih agar kontras */
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .mood-option {
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 10px;
+            padding: 15px 10px;
+            border: 2px solid transparent;
+        }
+
+        .mood-option:hover {
+            background-color: rgba(229, 115, 157, 0.1); /* Hover pink transparan */
+        }
+
+        .mood-option.selected {
+            background-color: var(--primary);
+            border-color: var(--accent);
+            color: white;
+            transform: scale(1.05);
+        }
+        .mood-option.selected i {
+            color: white !important; 
+        }
+
+        .text-purple {
+            color: #6f42c1;
+        }
+
+        /* Tombol pink */
+        .btn-accent {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .btn-accent:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+        }
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+        }
+        .btn-outline-primary {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .consultant-card {
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            background-color: white;
+        }
+        
+        .consultant-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .consultant-img {
+            height: 200px;
+            object-fit: cover;
+            object-position: top;
+        }
+        
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 40px 0 20px;
+        }
+        
+        .modal-content {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+
+        /* Section dengan Latar Belakang Putih */
+        .bg-section-white {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-brain me-2"></i>MindScape
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#home">Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#edukasi">Edukasi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#mood-tracker">Mood Tracker</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#konsultasi">Konsultasi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#tentang">Tentang</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero-section">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-4">Jelajahi Lanskap Pikiranmu</h1>
+            <p class="lead mb-5">Platform digital untuk meningkatkan literasi dan manajemen kesehatan mental di kalangan remaja</p>
+            <a href="#edukasi" class="btn btn-light btn-lg px-4">Mulai Jelajahi</a>
+        </div>
+    </section>
+
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title" style="text-align: center; left: 50%; transform: translateX(-50%);">Fitur Utama Platform</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon"><i class="fas fa-book-open"></i></div>
+                            <h4 class="card-title">Modul Edukasi</h4>
+                            <p class="card-text">Artikel kesehatan mental yang mudah dipahami dengan topik seperti stres, kecemasan, dan manajemen emosi.</p>
+                            <a href="#edukasi" class="btn btn-primary">Jelajahi</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                            <h4 class="card-title">Mood Tracker</h4>
+                            <p class="card-text">Pantau kondisi emosional harian Anda dan lihat visualisasi data untuk melacak perubahan mood.</p>
+                            <a href="#mood-tracker" class="btn btn-primary">Coba Sekarang</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card feature-card">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon"><i class="fas fa-user-md"></i></div>
+                            <h4 class="card-title">Konsultasi Online</h4>
+                            <p class="card-text">Akses ke psikolog/psikiater dengan privasi dan keterjangkauan yang diutamakan.</p>
+                            <a href="#konsultasi" class="btn btn-primary">Temukan Ahli</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="edukasi" class="py-5">
+        <div class="container bg-section-white p-4 p-md-5">
+            <h2 class="section-title">Modul Edukasi</h2>
+            <p class="lead mb-4">Informasi dan tips kesehatan mental yang mudah dipahami untuk remaja.</p>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">5 Gangguan Kesehatan Mental yang Umum Menyerang Remaja</h5>
+                            <p class="card-text">Kenali berbagai gangguan kesehatan mental yang sering dialami remaja dan cara mengidentifikasinya sejak dini.</p>
+                            <a href="https://rscarolus.or.id/artikel/5-gangguan-kesehatan-mental-yang-umum-menyerang-remaja/" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Cara Efektif Mengatasi Remaja yang Sulit Mengatur Emosi</h5>
+                            <p class="card-text">Teknik-teknik praktis untuk membantu remaja memahami dan mengelola emosi dengan sehat.</p>
+                            <a href="https://www.halodoc.com/artikel/remaja-sulit-mengatur-emosi-ini-cara-efektif-untuk-mengatasinya" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Stres pada Remaja dan Cara Mengatasinya</h5>
+                            <p class="card-text">Pahami penyebab stres pada remaja dan pelajari strategi efektif untuk mengelola tekanan sehari-hari.</p>
+                            <a href="https://rsj.acehprov.go.id/berita/kategori/artikel/stres-pada-remaja-dan-cara-mengatasinya" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Pentingnya Menjaga Kesehatan Mental Remaja di Sekolah</h5>
+                            <p class="card-text">Kesehatan mental sama pentingnya dengan kesehatan fisik. Ketahui mengapa merawat kesehatan mental adalah investasi.</p>
+                            <a href="https://hellosehat.com/mental/kesehatan-mental-anak/pentingnya-menjaga-kesehatan-mental-remaja-di-sekolah/" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Mengenal Body Dysmorphia yang Sering Dialami Remaja</h5>
+                            <p class="card-text">Pahami apa itu body dysmorphic disorder (BDD) dan dampaknya terhadap citra diri remaja.</p>
+                            <a href="https://www.alodokter.com/body-dysmorphic-disorder" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Bahaya Kecanduan Media Sosial bagi Kesehatan Mental Remaja</h5>
+                            <p class="card-text">Jejaring sosial bisa berdampak negatif. Kenali tanda-tanda dan cara mengatasinya.</p>
+                            <a href="https://www.halodoc.com/artikel/waspada-ini-dampak-negatif-kecanduan-media-sosial-bagi-remaja" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Apa Itu Self-Harm (Melukai Diri Sendiri) dan Cara Membantu?</h5>
+                            <p class="card-text">Pelajari cara memberikan dukungan pertama pada teman yang membutuhkannya (Sumber: UNICEF).</p>
+                            <a href="https://www.unicef.org/indonesia/id/child-protection/apa-yang-perlu-anda-ketahui-tentang-melukai-diri-sendiri-dan-bunuh-diri" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Manfaat Mindfulness dan Meditasi untuk Remaja</h5>
+                            <p class="card-text">Teknik sederhana untuk menenangkan pikiran, mengurangi stres, dan meningkatkan fokus di tengah kesibukan.</p>
+                            <a href="https://www.kompas.com/edu/read/2023/10/30/134900771/manfaat-mindfulness-untuk-kesehatan-mental-remaja" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Perbedaan Psikolog dan Psikiater, Kapan Harus ke Mana?</h5>
+                            <p class="card-text">Kapan harus ke psikolog dan kapan harus ke psikiater? Pahami perbedaan dan peran masing-masing.</p>
+                            <a href="https://primayahospital.com/kesehatan-mental/perbedaan-psikolog-dan-psikiater/" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Membangun Kepercayaan Diri yang Sehat pada Remaja</h5>
+                            <p class="card-text">Tips praktis untuk remaja agar dapat membangun rasa percaya diri dan citra diri yang positif.</p>
+                            <a href="https://satupersen.net/blog/cara-membangun-kepercayaan-diri-remaja" class="btn btn-outline-primary" target="_blank">Baca Selengkapnya</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mood-tracker" class="py-5">
+        <div class="container">
+            <h2 class="section-title">Pantau Mood Harian Anda</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mood-tracker card p-4 h-100">
+                        <h4 class="mb-4">Bagaimana perasaan Anda hari ini?</h4>
+                        <div class="row text-center g-2" id="new-mood-options">
+                            <div class="col-4 mood-option" data-mood="Sangat Baik" data-value="5">
+                                <i class="fas fa-laugh-beam fa-3x text-success mb-2"></i><p>Sangat Baik</p>
+                            </div>
+                            <div class="col-4 mood-option" data-mood="Baik" data-value="4">
+                                <i class="fas fa-smile fa-3x text-info mb-2"></i><p>Baik</p>
+                            </div>
+                            <div class="col-4 mood-option" data-mood="Biasa Saja" data-value="3">
+                                <i class="fas fa-meh fa-3x text-warning mb-2"></i><p>Biasa Saja</p>
+                            </div>
+                            <div class="col-4 mood-option" data-mood="Buruk" data-value="2">
+                                <i class="fas fa-frown fa-3x text-secondary mb-2"></i><p>Buruk</p>
+                            </div>
+                            <div class="col-4 mood-option" data-mood="Sangat Buruk" data-value="1">
+                                <i class="fas fa-sad-tear fa-3x text-danger mb-2"></i><p>Sangat Buruk</p>
+                            </div>
+                            <div class="col-4 mood-option" data-mood="Cemas" data-value="2">
+                                <i class="fas fa-flushed fa-3x text-purple mb-2"></i><p>Cemas</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <textarea class="form-control" id="moodNotes" rows="3" placeholder="Tambahkan catatan tentang perasaan Anda hari ini (opsional)"></textarea>
+                        </div>
+                        <button class="btn btn-accent mt-3 w-100" id="saveMood">Simpan Mood Hari Ini</button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-4 h-100">
+                        <h4 class="mb-4">Riwayat Mood Anda (Grafik Linier)</h4>
+                        <canvas id="moodChart" width="400" height="200"></canvas>
+                        
+                        <h5 class="mt-4">Catatan Riwayat</h5>
+                        <div id="moodHistory" class="mt-3" style="max-height: 150px; overflow-y: auto;">
+                            <p class="text-muted" id="empty-history-msg">Belum ada data mood yang tersimpan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="konsultasi" class="py-5">
+        <div class="container bg-section-white p-4 p-md-5">
+            <h2 class="section-title">Konsultasi Online</h2>
+            <p class="lead mb-4">Temukan psikolog terpercaya untuk konsultasi online yang aman dan terjangkau.</p>
+            
+            <h3 class="mb-4">Daftar Konsultan</h3>
+            <div class="row g-4" id="consultant-list">
+                <div class="col-md-4">
+                    <div class="card consultant-card h-100">
+                        <img src="https://via.placeholder.com/300x200.png?text=Desti+Cahya+U" class="card-img-top consultant-img" alt="Foto Desti Cahya Utami">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Desti Cahya Utami</h5>
+                            <p class="card-text text-muted">Psikolog Klinis Remaja</p>
+                            <p class="card-text">Berpengalaman menangani kecemasan dan masalah kepercayaan diri pada Gen Z.</p>
+                            <button class="btn btn-primary w-100 mt-auto book-btn" data-bs-toggle="modal" data-bs-target="#bookingModal" data-name="Desti Cahya Utami">
+                                Buat Janji
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card consultant-card h-100">
+                        <img src="https://via.placeholder.com/300x200.png?text=Armelda+Shafa+W" class="card-img-top consultant-img" alt="Foto Armelda Shafa Wardhani">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Armelda Shafa Wardhani</h5>
+                            <p class="card-text text-muted">Psikolog Pendidikan</p>
+                            <p class="card-text">Fokus pada stres akademik, bimbingan karir, dan pengembangan potensi diri remaja.</p>
+                            <button class="btn btn-primary w-100 mt-auto book-btn" data-bs-toggle="modal" data-bs-target="#bookingModal" data-name="Armelda Shafa Wardhani">
+                                Buat Janji
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card consultant-card h-100">
+                        <img src="https://via.placeholder.com/300x200.png?text=Rahma+Aulia+F" class="card-img-top consultant-img" alt="Foto Rahma Aulia Fatma">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">Rahma Aulia Fatma</h5>
+                            <p class="card-text text-muted">Terapis Keluarga & Hubungan</p>
+                            <p class="card-text">Membantu remaja menavigasi hubungan yang sehat dengan keluarga dan teman sebaya.</p>
+                            <button class="btn btn-primary w-100 mt-auto book-btn" data-bs-toggle="modal" data-bs-target="#bookingModal" data-name="Rahma Aulia Fatma">
+                                Buat Janji
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section id="tentang" class="py-5">
+        <div class="container">
+            <h2 class="section-title">Tentang MindScape</h2>
+            <p class="lead">MindScape adalah platform yang didedikasikan untuk kesehatan mental remaja, dikembangkan oleh Kelompok 20.</p>
+        </div>
+    </section>
+
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-2">&copy; 2025 MindScape. Dibuat dengan <i class="fas fa-heart" style="color: var(--primary);"></i> oleh Kelompok 20.</p>
+            <p>Desti C.U | Armelda S.W | Rahma A.F</p>
+        </div>
+    </footer>
+
+
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="bookingModalLabel">Buat Janji Temu</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            
+            <form id="bookingForm" 
+                  action="mailto:admin-anda@gmail.com" 
+                  method="POST" 
+                  enctype="text/plain">
+                
+                <p>Anda akan membuat janji dengan: <strong id="modalConsultantName">Nama Konsultan</strong></p>
+                
+                <input type="hidden" name="Konsultan_yang_Dipilih" id="modalConsultantNameInput">
+                
+                <div class="mb-3">
+                    <label for="bookingDate" class="form-label">Pilih Tanggal dan Waktu</label>
+                    <input type="text" class="form-control" id="bookingDate" name="Tanggal_Janji_Temu" placeholder="Pilih tanggal dan waktu..." required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="userName" class="form-label">Nama Anda</label>
+                    <input type="text" class="form-control" id="userName" name="Nama_Pasien" placeholder="Masukkan nama lengkap Anda..." required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="bookingNotes" class="form-label">Keluhan Singkat (Opsional)</label>
+                    <textarea class="form-control" id="bookingNotes" name="Keluhan_Singkat" rows="3" placeholder="Contoh: Saya sering merasa cemas..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">Kirim Permintaan Janji Temu</button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ======== SCRIPT UNTUK MOOD TRACKER (DENGAN LOCALSTORAGE) ========
+            
+            const moodOptions = document.querySelectorAll('#new-mood-options .mood-option');
+            let selectedMood = null;
+            let selectedMoodValue = null;
+
+            // 1. Muat data yang tersimpan dari localStorage
+            let savedLabels = JSON.parse(localStorage.getItem('mindscapeMoodLabels')) || [];
+            let savedData = JSON.parse(localStorage.getItem('mindscapeMoodData')) || [];
+            let savedHistoryHTML = localStorage.getItem('mindscapeMoodHistoryHTML') || '';
+
+            // Inisialisasi Grafik
+            const moodChartCanvas = document.getElementById('moodChart').getContext('2d');
+            const moodChart = new Chart(moodChartCanvas, {
+                type: 'line', 
+                data: {
+                    labels: savedLabels, // Gunakan data dari localStorage
+                    datasets: [{
+                        label: 'Level Mood (1-5)',
+                        data: savedData, // Gunakan data dari localStorage
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(229, 115, 157, 0.2)', // Warna area pink
+                        fill: true,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, min: 0, max: 5, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+
+            // 2. Muat riwayat teks dari localStorage
+            const historyContainer = document.getElementById('moodHistory');
+            const emptyMsg = document.getElementById('empty-history-msg');
+            
+            if (savedHistoryHTML) {
+                emptyMsg.style.display = 'none'; // Sembunyikan pesan kosong
+                historyContainer.innerHTML = savedHistoryHTML; // Isi dengan riwayat
+            }
+
+            // 3. Logika untuk memilih mood
+            moodOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    moodOptions.forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+                    selectedMood = option.dataset.mood;
+                    selectedMoodValue = option.dataset.value;
+                });
+            });
+
+            // 4. Logika untuk tombol Simpan Mood
+            document.getElementById('saveMood').addEventListener('click', () => {
+                if (!selectedMood) {
+                    alert('Silakan pilih perasaan Anda hari ini.');
+                    return;
+                }
+
+                const notes = document.getElementById('moodNotes').value;
+                const today = new Date();
+                const dateLabel = today.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+                const timeLabel = today.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+                // a. Update Grafik Linier
+                moodChart.data.labels.push(dateLabel);
+                moodChart.data.datasets[0].data.push(selectedMoodValue);
+                if (moodChart.data.labels.length > 7) { // Batasi 7 entri
+                    moodChart.data.labels.shift();
+                    moodChart.data.datasets[0].data.shift();
+                }
+                moodChart.update();
+
+                // b. Update Riwayat Teks
+                if (emptyMsg) {
+                    emptyMsg.style.display = 'none';
+                }
+                const newHistoryEntry = `
+                    <div class="alert alert-light border p-2 mb-2">
+                        <strong>${dateLabel}, ${timeLabel}</strong> - Merasa: <strong>${selectedMood}</strong>
+                        ${notes ? `<p class="mb-0 mt-1 fst-italic">Catatan: "${notes}"</p>` : ''}
+                    </div>
+                `;
+                historyContainer.insertAdjacentHTML('afterbegin', newHistoryEntry);
+
+                // c. SIMPAN KE LOCALSTORAGE
+                try {
+                    localStorage.setItem('mindscapeMoodLabels', JSON.stringify(moodChart.data.labels));
+                    localStorage.setItem('mindscapeMoodData', JSON.stringify(moodChart.data.datasets[0].data));
+                    localStorage.setItem('mindscapeMoodHistoryHTML', historyContainer.innerHTML);
+                } catch (e) {
+                    console.error("Gagal menyimpan ke localStorage:", e);
+                    alert("Gagal menyimpan data. Browser Anda mungkin dalam mode privat atau localStorage penuh.");
+                }
+
+                // d. Reset input
+                moodOptions.forEach(opt => opt.classList.remove('selected'));
+                document.getElementById('moodNotes').value = '';
+                selectedMood = null;
+                selectedMoodValue = null;
+                
+                alert('Mood berhasil disimpan! (Tersimpan di browser Anda)');
+            });
+
+
+            // ======== SCRIPT UNTUK KONSULTASI (MAILTO:) ========
+
+            // 1. Inisialisasi Flatpickr (Date Picker) di Modal
+            flatpickr("#bookingDate", {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                minDate: "today",
+                time_24hr: true
+            });
+
+            // 2. Mengisi nama konsultan di modal saat dibuka
+            const bookingModal = document.getElementById('bookingModal');
+            bookingModal.addEventListener('show.bs.modal', (event) => {
+                const button = event.relatedTarget;
+                const consultantName = button.getAttribute('data-name');
+                
+                document.getElementById('modalConsultantName').textContent = consultantName;
+                document.getElementById('modalConsultantNameInput').value = consultantName;
+            });
+            
+            // 3. Logika form submit
+            document.getElementById('bookingForm').addEventListener('submit', (e) => {
+                // Cek validasi form
+                const date = document.getElementById('bookingDate').value;
+                const name = document.getElementById('userName').value;
+                
+                if (!date || !name) {
+                    alert('Harap isi Nama Anda dan Tanggal Janji Temu.');
+                    e.preventDefault(); // Hentikan pengiriman email jika tidak valid
+                }
+                
+                // Jika valid, form akan melanjutkan action "mailto:"
+                // Tutup modal setelah submit
+                setTimeout(() => {
+                    bootstrap.Modal.getInstance(bookingModal).hide();
+                }, 500);
+            });
+
+        });
+    </script>
+
+</body>
+</html>
